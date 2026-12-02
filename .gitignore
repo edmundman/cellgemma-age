@@ -1,0 +1,23 @@
+# Environments & caches
+.venv/
+cache/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local helper & drafts (not tracked)
+PAPER_DRAFT.md
+run.sh
+src/smoke_test.py
+src/make_visuals.py
+
+# Scratch / intermediate outputs
+results/*.jsonl
+results/*.html
+results/*.mp4
+results/smoke_test.json
+results/showcase_preview_frame.png
+results/phase1_*
+results/tier2_*
+results/selected_aged_donors.csv

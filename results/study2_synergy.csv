@@ -1,0 +1,5 @@
+combo,comp_A,comp_B,A_consensus_z,B_consensus_z,expected_additive_z,observed_combo_z,synergy_excess_z,combo_pasta_delta,combo_onek1k_delta,combo_peters_delta,combo_safety_pct
+Spermidine+IL1RN,Spermidine,IL1RN,-0.6587,-0.0242,-0.6829,1.0288,1.7117,-0.877,52.95,-0.121,100.0
+MTOR_KD+IL1RN,MTOR_KD,IL1RN,-0.0629,-0.0242,-0.0871,0.0874,0.1745,-0.886,5.226,-0.027,100.0
+NLRP3_KD+IL1RN,NLRP3_KD,IL1RN,-0.5235,-0.0242,-0.5477,0.061,0.6087,-0.647,3.401,-0.0,100.0
+STING1_KD+Spermidine,STING1_KD,Spermidine,1.2842,-0.6587,0.6255,-0.0312,-0.6567,0.373,-7.621,0.415,100.0

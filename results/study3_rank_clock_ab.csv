@@ -1,0 +1,7 @@
+perturbation,role,delta_linear_ridge,delta_rank_ridge,delta_peters,delta_pasta,z_rank_ridge,z_peters,z_pasta,top_linear_culprits
+STING1_KD,OOD Explosion Case 1,2.348,-1.416,0.035,-2.731,-0.086,0.0299,-0.1008,"CCL8 (contrib=+7.8y, SD=1.4e-03, LFC=+0.12) | CXCL9 (contrib=-1.9y, SD=2.4e-03, LFC=+0.06) | IGKV1D-17 (contrib=-1.3y, SD=3.2e-04, LFC=+0.01)"
+Spermidine+IL1RN,OOD Explosion Case 2,-20.799,-0.999,-0.048,2.736,-0.0607,-0.0412,0.101,"GPNMB (contrib=-25.8y, SD=1.7e-03, LFC=+0.75) | CCL8 (contrib=+7.8y, SD=1.4e-03, LFC=+0.12) | IL9R (contrib=-5.5y, SD=2.8e-03, LFC=+0.35)"
+MTOR_KD,Dual-Clock Rejuvenator,0.558,1.944,-0.44,8.556,0.1182,-0.3777,0.3159,"CCL8 (contrib=+7.8y, SD=1.4e-03, LFC=+0.12) | KIR3DL2 (contrib=-4.6y, SD=1.1e-03, LFC=+0.13) | CXCL13 (contrib=+3.6y, SD=3.3e-03, LFC=+0.30)"
+Spermidine,Tri-Clock Rejuvenator,52.668,0.794,-0.281,-4.375,0.0483,-0.2416,-0.1615,"C1QL1 (contrib=+34.0y, SD=6.1e-04, LFC=+0.51) | COL6A5 (contrib=-23.4y, SD=2.2e-04, LFC=+0.15) | ADAMTS14 (contrib=+22.2y, SD=1.1e-03, LFC=+0.41)"
+IL1RN,Cytokine Rejuvenator,7.998,-0.602,-0.145,-9.144,-0.0366,-0.1241,-0.3376,"CCL8 (contrib=+7.8y, SD=1.4e-03, LFC=+0.12) | GLB1L3 (contrib=+7.6y, SD=2.9e-03, LFC=+0.28) | TAS2R10 (contrib=-4.0y, SD=1.4e-03, LFC=+0.24)"
+IL6,Pro-Aging Control,72.607,1.013,0.217,3.384,0.0616,0.1862,0.1249,"BCAR1 (contrib=+57.0y, SD=6.7e-04, LFC=+0.56) | SCGB2A2 (contrib=+17.7y, SD=5.8e-04, LFC=+0.53) | GPNMB (contrib=-10.1y, SD=1.7e-03, LFC=+0.29)"
