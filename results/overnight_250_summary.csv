@@ -1,0 +1,6 @@
+perturbation,role,n_runs,mean_peters,p_vs_IL6_peters,mean_pasta,p_vs_IL6_pasta,mean_rank_ridge,linear_gt10y_explosion_pct,rank_gt10y_explosion_pct,max_abs_linear_ridge,max_abs_rank_ridge,mean_sasp_lfc,safety_pass_pct
+MTOR_KD,rejuvenator_crispr,50,-0.1156,0.00105,-0.22,0.00722,-0.145,38.0,0.0,120.0,6.83,-0.0201,100.0
+Spermidine,rejuvenator_drug,50,-0.0586,0.02875,1.406,0.00408,-0.974,60.0,0.0,183.6,9.48,-0.0095,92.0
+IL1RN,rejuvenator_cytokine,50,0.0533,0.30313,0.721,0.01403,-0.441,58.0,0.0,133.0,8.08,0.0059,98.0
+IL6,pro_aging_control,50,0.1161,1.0,-5.924,1.0,-1.051,62.0,0.0,238.3,7.45,-0.0115,94.0
+TXNIP_KD,pro_aging_crispr,50,0.076,0.54624,-0.136,0.01719,-0.073,52.0,2.0,124.1,13.91,0.0582,92.0

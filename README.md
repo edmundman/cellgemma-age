@@ -53,3 +53,19 @@
 ![Multi-Clock Perturbation Landscape](results/fig2_triclock_landscape.png)
 
 ![Linear vs Rank Clock A/B Proof](results/fig4_rank_clock_ab_proof.png)
+
+---
+
+## Overnight 250-Run Statistical Power & OOD Audit (10 Aged Donors × $N=5$ Replicates)
+
+| Perturbation | $N$ Runs | Mean ΔPeters ($p$ vs `IL6`) | Mean ΔRank-Ridge | Linear Ridge `>10y` Explosions | **Rank Ridge `>10y` Explosions** | Max `|Linear|` vs `|Rank|` | Safety Pass |
+| :--- | :-: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`MTOR_KD`** | 50 | **`-0.116 y`** ($p = \mathbf{0.0011}$) | **`-0.145 y`** | 38.0% | **0.0%** | `120.0 y` vs `6.8 y` | **100.0%** |
+| **`Spermidine`** | 50 | **`-0.059 y`** ($p = \mathbf{0.0288}$) | **`-0.974 y`** | 60.0% | **0.0%** | `183.6 y` vs `9.5 y` | 92.0% |
+| **`IL1RN`** | 50 | `+0.053 y` ($p = 0.303$) | **`-0.441 y`** | 58.0% | **0.0%** | `133.0 y` vs `8.1 y` | 98.0% |
+| **`IL6`** *(ctrl)* | 50 | **`+0.116 y`** (ref) | `-1.051 y` | 62.0% | **0.0%** | **`238.3 y`** vs `7.5 y` | 94.0% |
+| **`TXNIP_KD`** | 50 | `+0.076 y` ($p = 0.546$) | `-0.073 y` | 52.0% | **2.0%** | `124.1 y` vs `13.9 y` | 92.0% |
+
+* **Overall across 250 real CellGemma perturbations:** `Linear Ridge` exploded $> 10\text{ yrs}$ on **54.0% (135 / 250)** of runs (peak **238.3 yrs**); `OneK1KRankPBMCClock` cut that **135×** to **0.4% (1 / 250)** while maintaining higher 5-fold OOF accuracy (`r = 0.830` vs `0.824`).
+
+![Overnight 250-Run Statistical Power and OOD Audit](results/fig5_overnight_250_audit.png)
