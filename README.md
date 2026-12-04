@@ -69,3 +69,17 @@
 * **Overall across 250 real CellGemma perturbations:** `Linear Ridge` exploded $> 10\text{ yrs}$ on **54.0% (135 / 250)** of runs (peak **238.3 yrs**); `OneK1KRankPBMCClock` cut that **135×** to **0.4% (1 / 250)** while maintaining higher 5-fold OOF accuracy (`r = 0.830` vs `0.824`).
 
 ![Overnight 250-Run Statistical Power and OOD Audit](results/fig5_overnight_250_audit.png)
+
+---
+
+## Study 4: Genome Stability, Mutation-Cascade Prevention & Multi-Hallmark Aging (`n = 5` Aged Donors, Ages 91–97)
+
+Ground-truthing 6 curated genome-stability modules across all **981 real `OneK1K` donors** confirmed that **`DDR_Stress_Alarm`** (`CDKN1A`, `GADD45A/B`, `MDM2`, `DDB2`, `XPC`, `BAX`, `SESN1/2`) rises strongly with real human age (**$r = +0.309, p = 3.3 \times 10^{-23}$** — nearly 3× stronger than SASP), while **Mismatch & Base-Excision Repair (`MMR_BER_MutPrev`)** declines ($r = -0.065, p = 0.043$).
+
+Screening **14 perturbations** (genome-instability knockdowns, inflammaging controls, and longevity protectors) on aged PBMCs revealed clear biological separation:
+
+* **Worst Genome-Stability / Stress Drivers:** **`IFNG`** (`Stability -0.058`, `DDR_Stress +0.073`), **`TP53_KD`** (`Stability -0.049`, `DDR_Stress +0.071`), **`IL6`** (`Stability -0.020`, the only perturbation suppressing `HR_DSB` repair `-0.0023`), and **`SIRT6_KD`** (worst Peters clock acceleration **`+0.251 yrs`** & worst SASP `+0.017`).
+* **Top Small-Molecule Genome-Stability Protectors:** **`Nicotinamide` (10 μM)** drove an **8× boost in `MMR_BER_MutPrev` (`+0.033` vs baseline `+0.004`)** (#1 small-molecule stability score `+0.012`), followed by **`Resveratrol`** (`+0.003`, 100% safety pass).
+* **Top Biological-Age Rejuvenators (Orthogonal Axis!):** **`Rapamycin` (0.1 μM)** achieved the strongest dual-clock rejuvenation (**`ΔPeters = -0.124 yrs`**, **`ΔRank-Ridge = -5.00 yrs`**), alongside **`MTOR_KD`** (`-0.020 yrs` / `-0.21 yrs`). Clock rejuvenation (`mTOR` inhibition) and mismatch-repair boosting (`Nicotinamide`) act on **orthogonal transcriptomic axes**.
+
+![Study 4 Genome Stability and Multi-Hallmark Aging](results/fig6_genome_stability_hallmarks.png)
