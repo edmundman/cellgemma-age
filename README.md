@@ -83,3 +83,18 @@ Screening **14 perturbations** (genome-instability knockdowns, inflammaging cont
 * **Top Biological-Age Rejuvenators (Orthogonal Axis!):** **`Rapamycin` (0.1 μM)** achieved the strongest dual-clock rejuvenation (**`ΔPeters = -0.124 yrs`**, **`ΔRank-Ridge = -5.00 yrs`**), alongside **`MTOR_KD`** (`-0.020 yrs` / `-0.21 yrs`). Clock rejuvenation (`mTOR` inhibition) and mismatch-repair boosting (`Nicotinamide`) act on **orthogonal transcriptomic axes**.
 
 ![Study 4 Genome Stability and Multi-Hallmark Aging](results/fig6_genome_stability_hallmarks.png)
+
+---
+
+## Study 5: Overnight Dividing Cell-Line Genome-Stability Screen (`A549` + `K562`, 200 Runs)
+
+Extending Study 4 from quiescent PBMCs to **two official pretrained dividing human cell-line domains** (`Tahoe A549` & `K562`, 20 perturbations × $N=5$ stochastic replicates = **200 runs**):
+
+* **`K562` (Textbook Genotoxin vs. Protector Separation):**
+  * **Bottom 5 (Worst Genome Stability):** Literally **all 4 positive genotoxic controls + `ATM_KD`**: **`ATM_KD`** (`-0.173`, crushed `HR_DSB` `-0.030`), **`Olaparib`** (`-0.170`, `DDR_Stress +0.027`), **`Camptothecin`** (`-0.157`), **`Etoposide`** (`-0.156`, highest `DDR_Stress +0.032`), and **`Hydroxyurea`** (`-0.153`).
+  * **Top 4 Small-Molecule Protectors:** **`Sulforaphane`** (`-0.142`, only compound rescuing `RepFork_Maint` + top `HR_DSB`), **`Rapamycin`** (`-0.143`, lowest `DDR_Stress`), **`Metformin`** (`-0.145`, top `Chromatin_Epigen`), and **`Taurine`** (`-0.145`, top `Oxidative_NRF2`); **`Nicotinamide_Riboside`** & **`Nicotinamide`** led `MMR_BER` and `HR_DSB`.
+* **`Tahoe A549` (CRISPR Instability & Safety Catches):**
+  * **Bottom 4:** **`BRCA1_KD`** (`-0.155`, massive `DDR_Stress +0.120` = 14× baseline!), **`Quercetin`** (`-0.066`, pro-oxidant `DDR_Stress +0.057` safety flag!), **`TP53_KD`** (`-0.019`), and **`MLH1_KD`** (`+0.0025`).
+  * **Top Small-Molecule Protectors:** **`Spermidine`** (`+0.0093`, top `MMR_BER`), **`Nicotinamide`** (`+0.0073`), and **`Resveratrol`** (`+0.0073`).
+
+![Study 5 Overnight Dividing Cell-Line Genome Stability Screen](results/fig7_study5_dividing_genome_stability.png)
