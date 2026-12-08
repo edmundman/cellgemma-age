@@ -1,0 +1,166 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\setstretch{1.22}
+
+\definecolor{accent}{HTML}{0B4F8A}
+\definecolor{muted}{HTML}{52606D}
+\definecolor{calloutbg}{HTML}{F2F7FC}
+\definecolor{boxborder}{HTML}{B8D4EE}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    citecolor=accent,
+    urlcolor=accent,
+    pdftitle={Fixing Aging-Clock Explosions in Virtual-Cell Longevity Screens (Brief Communication)}
+}
+
+\titleformat{\section}{\large\sffamily\bfseries\color{accent}}{\thesection.}{0.5em}{}
+\captionsetup{font={small,sf},labelfont=bf,margin=4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\sffamily\color{muted}Brief Communication Draft (Anonymized --- For Author Revision)}
+\rhead{\footnotesize\sffamily\color{muted}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ==================== TITLE ====================
+\begin{center}
+    {\LARGE\sffamily\bfseries\color{accent}
+    Per-Sample Rank Normalization Fixes Aging-Clock Explosions in Virtual-Cell Screens and Transfers Zero-Shot Across Platforms\par}
+    \vspace{0.7em}
+    {\normalsize\sffamily [Author 1 Name]$^{1,*}$, [Author 2 Name]$^{1}$ \quad | \quad \color{muted}[Affiliation] \quad | \quad \texttt{[email@institution.edu]}\par}
+    {\footnotesize\sffamily\color{muted}Open Code, Weights \& Tests: \url{https://github.com/edmundman/cellgemma-age} \quad | \quad Brief Communication Draft (\today)\par}
+\end{center}
+
+\vspace{0.2em}
+\noindent\fcolorbox{boxborder}{calloutbg}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\small\sffamily
+\textbf{\color{accent}At a Glance (15-Second Summary):}
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{The Bug:} Standard linear single-cell aging clocks (\texttt{StandardScaler + Ridge}) explode by \textbf{$>10$ years on 54\% of virtual-cell drug runs} (up to \textbf{238 years}) because tiny shifts in low-variance genes get blown up by $1/\sigma$.
+    \item \textbf{The 1-Line Fix:} Ranking each cell's genes from $0$ to $1$ before Ridge regression (\texttt{OneK1KRankPBMCClock}, no \texttt{StandardScaler}) cuts explosions \textbf{135$\times$} (to \textbf{0.4\%}) and beats existing blood clocks \textbf{zero-shot} on an independent 159-donor bulk RNA-seq cohort (\textbf{$r = 0.78$, MAE $= 10.45$ yrs}).
+    \item \textbf{The Biology:} Across 520+ \texttt{CellGemma-E4B} runs in aged PBMCs and dividing cell lines (\texttt{K562}, \texttt{A549}), biological-age reversal (\texttt{Rapamycin}/\texttt{MTOR\_KD}) and DNA-repair/genome stability (\texttt{Nicotinamide}, \texttt{Sulforaphane}, \texttt{Spermidine}) separate into two distinct, complementary levers.
+\end{itemize}
+}}
+
+% ==================== ABSTRACT ====================
+\section*{Abstract}
+\noindent
+AI virtual-cell models such as \texttt{google/cellgemma-e4b}~\cite{cellgemma} let researchers test drugs and gene edits on human cells \textit{in silico} on a single GPU. Yet when we plugged \texttt{CellGemma} outputs into a standard linear blood aging clock (\texttt{StandardScaler + Ridge}, trained on 981 OneK1K human donors~\cite{yazar2022onek1k}), the clock broke down: over half of 250 virtual perturbations exploded by more than 10 years (peaking at 238 years), driven by small nudges to near-zero-variance genes (\texttt{BCAR1}, \texttt{C1QL1}, \texttt{GPNMB}). Replacing gene-wise z-scoring with \textbf{pure per-sample rank normalization} (\texttt{OneK1KRankPBMCClock}) fixed those explosions 135$\times$ (down to 0.4\%) while raising in-cohort accuracy to $r = 0.833$ (MAE $= 7.23$ yrs). Better still, tested completely blind on 159 external bulk PBMC donors (\texttt{GSE193141}~\cite{rechsteiner2024}) with zero retraining, our rank clock achieved $r = 0.777$ ($p = 2.4 \times 10^{-33}$, MAE $= 10.45$ yrs)---beating \texttt{Pasta} ($r = 0.746$)~\cite{salignon2026pasta}, \texttt{Biolearn Peters} ($r = 0.528$)~\cite{peters2015,ying2025biolearn}, and \texttt{Linear Ridge} (MAE $= 117.3$ yrs)---and stayed calibrated on real lab-treated PBMCs (\texttt{GSE72502}~\cite{hung2015}). Finally, widening the screen to DNA-repair and genome-stability markers across aged PBMCs and dividing cell lines (\texttt{K562}, \texttt{A549}) separated clock-reversing mTOR inhibitors from mismatch-repair and replication-fork protectors.
+
+% ==================== ABBREVIATIONS ====================
+\section*{Key Abbreviations}
+\noindent\small
+\textbf{BER}: Base Excision Repair; \textbf{CI}: Confidence Interval; \textbf{DDR}: DNA Damage Response; \textbf{DEG}: Differentially Expressed Gene; \textbf{DSB}: Double-Strand Break; \textbf{HR}: Homologous Recombination; \textbf{KD}: Knockdown; \textbf{LFC}: Log-Fold Change; \textbf{MAE}: Mean Absolute Error; \textbf{MMR}: Mismatch Repair; \textbf{OOD}: Out-of-Distribution; \textbf{PBMC}: Peripheral Blood Mononuclear Cell; \textbf{SASP}: Senescence-Associated Secretory Phenotype; \textbf{scRNA-seq}: Single-Cell RNA Sequencing.
+\normalsize
+
+% ==================== 1. WHY THIS MATTERS ====================
+\section{Why Standard Aging Clocks Break on Virtual Cells}
+Testing anti-aging drugs in the lab is slow and expensive. Virtual-cell models like Google DeepMind's \texttt{google/cellgemma-e4b}~\cite{cellgemma} offer a faster filter: given a cell's baseline gene expression and a drug or CRISPR edit, the model predicts how $\sim$15,000 genes shift. The obvious next step is to feed those predicted cells into a transcriptomic aging clock~\cite{peters2015,ying2025biolearn,salignon2026pasta} to see which treatments make aged human blood cells (PBMCs) look younger.
+
+There is a catch. Most linear aging clocks standardize every gene across a healthy training cohort by subtracting the mean and dividing by the standard deviation (\texttt{StandardScaler}). In single-cell data like OneK1K (981 human donors, 1.25M PBMCs~\cite{yazar2022onek1k}), hundreds of genes are barely expressed, so their standard deviation is tiny ($\sigma \sim 10^{-4}$). If a virtual-cell decoder nudges one of those genes by even $0.1$, dividing by $10^{-4}$ turns a tiny noise wiggle into a $+100$-year biological-age hallucination. The exact same failure hits when a single-cell clock is applied to bulk RNA-seq, where deeper sequencing detects genes that were mostly zero in single-cell data.
+
+\textbf{Our fix is one line of math.} Instead of z-scoring across a cohort, we rank every gene \textit{inside each sample} from $0$ (lowest) to $1$ (highest) and fit Ridge regression directly on those bounded ranks (\texttt{OneK1KRankPBMCClock}), with no \texttt{StandardScaler}. Because ranks are bounded in $[0, 1]$ and ignore arbitrary library-size scaling, no single gene can ever blow up the score---whether the input comes from an AI perturbation, a different lab, or a different sequencing platform.
+
+% ==================== 2. CORE RESULTS ====================
+\section{Core Findings}
+
+\subsection*{1. Cutting Virtual-Cell Clock Explosions 135$\times$ (250 Runs)}
+We ran \texttt{CellGemma-E4B} (with its official pretrained \texttt{dong} PBMC decoder) across 10 strictly held-out aged OneK1K donors ($\ge 70$ yrs) $\times$ 5 stochastic replicates $\times$ 5 treatments (250 runs; Figure~\ref{fig:short1}, Table~\ref{tab:short}). \texttt{Linear StandardScaler + Ridge} exploded by $>10$ years on \textbf{54.0\% (135/250)} of runs, peaking at \textbf{238.3 years}. Per-sample rank normalization dropped that \textbf{135$\times$} to \textbf{0.4\% (1/250; 0.0\% on 4 of 5 treatments)}. On calibrated clocks, \texttt{MTOR} knockdown significantly rejuvenated aged PBMCs vs.\ the pro-aging \texttt{IL6} control (\textbf{$p = 0.0011$} on Peters, $p = 0.0072$ on Pasta, \textbf{100\% safety pass}), and \texttt{Spermidine}~\cite{eisenberg2009} also reached significance ($p = 0.0288$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{/mnt/samsung/cellgemma-age/results/fig5_overnight_250_audit.png}
+    \caption{\textbf{250-Run Virtual-Cell Audit.} Linear Ridge explodes past 10 years on 54\% of runs (left), while rank-normalized clocks stay bounded and reveal significant rejuvenation for \texttt{MTOR\_KD} and \texttt{Spermidine} vs.\ \texttt{IL6} (center, right).}
+    \label{fig:short1}
+\end{figure}
+
+\subsection*{2. Zero-Shot Cross-Platform Transfer to 159 External Humans \& Real Lab Data}
+Dropping \texttt{StandardScaler} pushed \texttt{OneK1KRankPBMCClock}'s in-cohort 5-fold accuracy to \textbf{$r = 0.833$ (MAE $= 7.23$ yrs)}. We then tested it \textbf{completely blind (zero retraining)} on 159 independent human bulk PBMC donors (\texttt{GSE193141}~\cite{rechsteiner2024}) and real lab IFN-$\alpha$-treated PBMCs (\texttt{GSE72502}~\cite{hung2015}; Table~\ref{tab:short}, Figure~\ref{fig:short2}). Linear Ridge collapsed completely (MAE $= 117.3$ yrs on \texttt{GSE193141}; $-268$ to $-61$ yrs on \texttt{GSE72502}). Our pure-rank clock predicted realistic human ages (\textbf{$28$--$76$ yrs}) with \textbf{$r = 0.777$ ($p = 2.4 \times 10^{-33}$) and MAE $= 10.45$ yrs}, outperforming both \texttt{Pasta} ($r = 0.746$) and \texttt{Biolearn Peters} ($r = 0.528$, MAE $= 17.1$ yrs).
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Head-to-Head Summary: Virtual-Cell Stability (250 Runs) \& Zero-Shot External Bulk Cohort (\texttt{GSE193141}, $n=159$).}}
+\label{tab:short}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Aging Clock} & \textbf{OneK1K OOF $r$} & \textbf{Virtual $>10$y Expl.} & \textbf{External \texttt{GSE193141} $r$} & \textbf{External MAE (yrs)} \\
+\midrule
+\textbf{\texttt{OneK1KRankPBMCClock} (Ours)} & \textbf{0.833} & \textbf{0.4\%} & \textbf{+0.777} ($p=2.4\times 10^{-33}$) & \textbf{10.45} \\
+\texttt{Pasta} (Adv.\ Science)~\cite{salignon2026pasta} & --- & 0.0\% & +0.746 ($p=1.8\times 10^{-29}$) & 90.1 *(rel.)* \\
+\texttt{Biolearn Peters} (2015)~\cite{peters2015} & --- & 0.0\% & +0.528 ($p=9.1\times 10^{-13}$) & 17.07 \\
+\texttt{Linear StandardScaler + Ridge} & 0.824 & \textbf{54.0\%} & +0.398 ($p=2.0\times 10^{-7}$) & \textbf{117.34} *(collapsed)* \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{/mnt/samsung/cellgemma-age/results/fig8_study6_external_validation.png}
+    \caption{\textbf{Zero-Shot External Validation.} Trained only on single-cell OneK1K, \texttt{OneK1KRankPBMCClock} predicts age accurately on 159 independent bulk PBMC donors (A), cuts error 11$\times$ vs.\ Linear Ridge (B), and stays calibrated on real lab IFN-$\alpha$ PBMCs (C).}
+    \label{fig:short2}
+\end{figure}
+
+\subsection*{3. Two Distinct Anti-Aging Levers: Clock Reversal vs.\ Genome Stability}
+Across all 981 real OneK1K donors, DNA-damage stress markers (\texttt{CDKN1A}, \texttt{GADD45A/B}, \texttt{MDM2}, \texttt{DDB2}, \texttt{XPC}) rose sharply with age ($r = +0.309, p = 3.3 \times 10^{-23}$---nearly 3$\times$ stronger than SASP inflammation), while mismatch-repair genes (\texttt{MLH1}, \texttt{MSH2/6}, \texttt{PARP1}) declined ($p = 0.043$).
+
+Screening 14 treatments on aged PBMCs (ages 91--97) and 20 treatments on dividing human cell lines (\texttt{K562} and \texttt{A549}, 200 runs; Figure~\ref{fig:short3}) revealed two complementary protection axes:
+\begin{itemize}
+    \item \textbf{Clock Reversers (mTOR axis):} \texttt{Rapamycin}~\cite{harrison2009} ($-0.124$ yrs Peters / $-5.00$ yrs Rank-Ridge) and \texttt{MTOR\_KD} reversed biological age with 100\% safety pass, without boosting mismatch repair.
+    \item \textbf{Genome-Stability Boosters:} \texttt{Nicotinamide}~\cite{verdin2015} boosted mismatch/base-excision repair \textbf{8$\times$} in aged PBMCs; in dividing \texttt{K562} and \texttt{A549} cells, every positive genotoxin (\texttt{Etoposide}, \texttt{Olaparib}, \texttt{Camptothecin}, \texttt{Hydroxyurea}) and DNA-repair knockout (\texttt{ATM\_KD}, \texttt{BRCA1\_KD}, \texttt{TP53\_KD}, \texttt{SIRT6\_KD}~\cite{mostoslavsky2006}) sank to the bottom (alongside a pro-oxidant flag on high-dose \texttt{Quercetin}~\cite{vargas2010}), while \texttt{Sulforaphane}~\cite{kensler2013}, \texttt{Rapamycin}, \texttt{Metformin}, \texttt{Spermidine}, and \texttt{Nicotinamide} ranked on top.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{/mnt/samsung/cellgemma-age/results/fig7_study5_dividing_genome_stability.png}
+    \caption{\textbf{Dividing Cell-Line Genome-Stability Screen (\texttt{A549} + \texttt{K562}, 200 Runs).} Positive genotoxins and DNA-repair knockouts sink cleanly below small-molecule protectors (\texttt{Sulforaphane}, \texttt{Rapamycin}, \texttt{Metformin}, \texttt{Spermidine}, \texttt{Nicotinamide}).}
+    \label{fig:short3}
+\end{figure}
+
+% ==================== 3. LIMITS & AVAILABILITY ====================
+\section{Limits, Next Steps, and Open Release}
+\textbf{What this is---and is not.} All drug rankings here are \textit{in silico} hypotheses that need wet-lab confirmation ($\gamma$H2AX foci, comet assays, and primary PBMC RNA-seq). \texttt{CellGemma-E4B} predicts acute single-step shifts and is not a continuous dose-response or multi-week clonal simulator. \texttt{OneK1KRankPBMCClock} is validated for human blood/PBMCs and should be re-tested before applying to solid tissues.
+
+\textbf{Ready to use today.} The full Biolearn-compatible \texttt{OneK1KRankPBMCClock} (\texttt{predict(geo\_data)}), weights, CSV tables, and 7 automated \texttt{pytest} checks (scale invariance, $10^6\times$ spike immunity, external \texttt{GSE193141} regression gate) are open under Apache~2.0 at \url{https://github.com/edmundman/cellgemma-age}.
+
+% ==================== REFERENCES ====================
+\begin{thebibliography}{12}
+\small
+\bibitem{cellgemma} Google DeepMind. \texttt{google/cellgemma-e4b}: Gemma~4 virtual-cell perturbation model. Hugging Face Hub (2026).
+\bibitem{yazar2022onek1k} Yazar, S.\ et al.\ Single-cell eQTL mapping identifies cell type-specific genetic control of autoimmune disease. \textit{Science} \textbf{376}, eabf3041 (2022).
+\bibitem{peters2015} Peters, M.~J.\ et al.\ The transcriptional landscape of age in human peripheral blood. \textit{Nat.\ Commun.} \textbf{6}, 8570 (2015).
+\bibitem{ying2025biolearn} Ying, K.\ et al.\ A unified framework for systematic curation and evaluation of aging biomarkers. \textit{Nat.\ Aging} \textbf{5}, 2323--2339 (2025). doi:10.1038/s43587-025-00987-y.
+\bibitem{salignon2026pasta} Salignon, J.\ et al.\ Pasta, a Versatile Transcriptomic Clock, Maps the Chemical and Genetic Determinants of Aging and Rejuvenation. \textit{Adv.\ Sci.} \textbf{13}(57), e76740 (2026). doi:10.1002/advs.76740.
+\bibitem{rechsteiner2024} Rechsteiner, C., Morandini, F., Perez, K., \& Ocampo, A. ATAC-clock: an aging clock based on chromatin accessibility. \textit{GeroScience} \textbf{46}, 1789--1806 (2024); GEO \texttt{GSE193141}.
+\bibitem{hung2015} Hung, T.\ et al.\ Healthy donor PBMC RNA-seq with or without interferon-alpha stimulation. GEO \texttt{GSE72502} (2015).
+\bibitem{harrison2009} Harrison, D.~E.\ et al.\ Rapamycin fed late in life extends lifespan in genetically heterogeneous mice. \textit{Nature} \textbf{460}, 392--395 (2009).
+\bibitem{eisenberg2009} Eisenberg, T.\ et al.\ Induction of autophagy by spermidine promotes longevity. \textit{Nat.\ Cell Biol.} \textbf{11}, 1305--1314 (2009).
+\bibitem{verdin2015} Verdin, E. NAD$^{+}$ in aging, metabolism, and neurodegeneration. \textit{Science} \textbf{350}, 1208--1213 (2015).
+\bibitem{mostoslavsky2006} Mostoslavsky, R.\ et al.\ Genomic instability and aging-like phenotype in the absence of mammalian SIRT6. \textit{Cell} \textbf{124}, 315--329 (2006).
+\bibitem{kensler2013} Kensler, T.~W.\ et al.\ Keap1-Nrf2 signaling: a target for cancer prevention by sulforaphane. \textit{Top.\ Curr.\ Chem.} \textbf{329}, 163--177 (2013).
+\bibitem{vargas2010} Vargas, A.~J., \& Burd, R. Hormesis and synergy: pathways and mechanisms of quercetin. \textit{Nutr.\ Rev.} \textbf{68}, 418--428 (2010).
+\end{thebibliography}
+
+\end{document}
