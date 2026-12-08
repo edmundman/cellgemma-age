@@ -92,6 +92,28 @@ class OneK1KRankPBMCClock:
         z = (ranked - self.mean_) / self.scale_
         return float(np.dot(z, self.coef_) + self.intercept_)
 
+    def predict(self, geo_data) -> pd.DataFrame:
+        """Biolearn-compatible predict(geo_data) interface.
+
+        Accepts either a `biolearn.data_library.GeoData` instance (with `.rna` DataFrame
+        of shape [n_genes, n_samples]) or a raw `pd.DataFrame` (genes x samples).
+        Returns `pd.DataFrame` indexed by sample IDs with column `"Predicted"`.
+        """
+        rna_df = geo_data.rna if hasattr(geo_data, "rna") else geo_data
+        if not isinstance(rna_df, pd.DataFrame):
+            raise TypeError("Expected Biolearn GeoData (with .rna DataFrame) or pandas DataFrame.")
+        upper_df = rna_df.copy()
+        upper_df.index = [str(g).upper() for g in upper_df.index]
+        if upper_df.index.duplicated().any():
+            upper_df = upper_df.groupby(level=0).sum()
+        aligned = upper_df.reindex(self.genes).fillna(0.0).to_numpy(dtype=np.float64)  # (n_genes, n_samples)
+        preds = []
+        for j in range(aligned.shape[1]):
+            ranked = stats.rankdata(aligned[:, j], method="average") / aligned.shape[0]
+            z = (ranked - self.mean_) / self.scale_
+            preds.append(float(np.dot(z, self.coef_) + self.intercept_))
+        return pd.DataFrame({"Predicted": preds}, index=rna_df.columns)
+
 
 if __name__ == "__main__":
     clock = OneK1KRankPBMCClock.fit_from_onek1k(
