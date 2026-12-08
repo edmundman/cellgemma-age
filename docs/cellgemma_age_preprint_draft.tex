@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\definecolor{accent}{HTML}{0B5394}
+\definecolor{muted}{HTML}{4A5568}
+\definecolor{calloutbg}{HTML}{F0F6FC}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    citecolor=accent,
+    urlcolor=accent,
+    pdftitle={Pure Per-Sample Rank Normalization Eliminates Out-of-Distribution Aging-Clock Explosions in Virtual-Cell Perturbation Screening}
+}
+
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black}}{\thesubsection}{0.5em}{}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\color{muted}CellGemma-Age Preprint Draft (Anonymous Working Version --- For Author Revision)}
+\rhead{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ==================== TITLE BLOCK (ANONYMIZED PLACEHOLDERS) ====================
+\begin{center}
+    {\LARGE\bfseries Pure Per-Sample Rank Normalization Eliminates Out-of-Distribution Aging-Clock Explosions in Virtual-Cell Perturbation Screening and Achieves Zero-Shot Cross-Platform Transfer\par}
+    \vspace{1.0em}
+    {\large [Author 1 Name]$^{1,*}$, [Author 2 Name]$^{1}$ \par}
+    \vspace{0.4em}
+    {\small\color{muted}
+        $^{1}$[Affiliation / Department / Independent Research Group, City, Country]\\
+        $^{*}$Correspondence: \texttt{[corresponding.author@institution.edu]}\\
+        Repository: \url{https://github.com/edmundman/cellgemma-age} \quad | \quad Draft Date: \today
+    \par}
+\end{center}
+
+\vspace{0.5em}
+\noindent\fcolorbox{accent}{calloutbg}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\textbf{Working Draft Notice:} This manuscript is an anonymized, richly detailed research draft containing all verified experimental tables, statistics, methods, and publication figures from Project \texttt{CellGemma-Age} ($\sim$520 GPU runs on a single RTX 3090 + 1,146 real human donor profiles). Replace bracketed author/affiliation placeholders and edit prose freely before uploading to bioRxiv or opening a Biolearn pull request. All perturbation rankings are \textit{in silico} hypotheses requiring wet-lab validation.
+}}
+\vspace{1.0em}
+
+% ==================== ABSTRACT ====================
+\section*{Abstract}
+\noindent
+Generative virtual-cell foundation models such as Google DeepMind's \texttt{google/cellgemma-e4b} enable single-GPU \textit{in silico} perturbation screening directly in single-cell transcriptomic space. Coupling these virtual-cell outputs to transcriptomic aging clocks provides a scalable framework to prioritize geroprotective and genome-stabilizing interventions prior to wet-lab experimentation. Here, however, we uncover a severe, previously uncharacterized statistical failure mode when standard z-scored linear single-cell aging clocks are applied to virtual-cell perturbations or transferred across sequencing platforms. Across \textbf{250 real \texttt{CellGemma-E4B} perturbation runs} (10 held-out aged OneK1K PBMC donors $\times$ 5 stochastic replicates $\times$ 5 interventions), a standard \texttt{StandardScaler + Ridge} PBMC clock ($r = 0.824$ in-cohort) explodes by \textbf{$>10$ years on 54.0\% (135/250)} of perturbations---peaking at \textbf{238.3 years}---driven by extreme inverse-variance leverage ($1/\sigma_g$) on low-expression genes (\texttt{BCAR1}, \texttt{C1QL1}, \texttt{GPNMB}). Removing cohort-level variance scaling and training \textbf{Pure Per-Sample Rank Ridge (\texttt{OneK1KRankPBMCClock})} directly on bounded $[0, 1]$ per-sample fractional gene ranks cuts $>10$-year perturbation explosions \textbf{135$\times$} (to \textbf{0.4\%}; \textbf{0.0\%} on 4 of 5 interventions) while \textit{improving} 5-fold out-of-fold accuracy across 981 OneK1K human PBMC donors (\textbf{$r = 0.8330$, MAE $= 7.23$ years}). Crucially, evaluated \textbf{zero-shot without retraining} on an independent external \textbf{bulk RNA-seq} human PBMC aging cohort (\textbf{\texttt{GSE193141}, $n = 159$}), \texttt{OneK1KRankPBMCClock} achieves \textbf{$r = 0.7769$ ($p = 2.36 \times 10^{-33}$), MAE $= 10.45$ years} (predicted range $[28.1, 75.9]$ years), outperforming \texttt{Pasta} ($r = 0.7456$), \texttt{Biolearn Peters} ($r = 0.5275$, MAE $= 17.07$ years), and \texttt{Linear Ridge} ($r = 0.3980$, collapsed MAE $= 117.34$ years, range $[-39.0, 434.8]$ years), while staying strictly calibrated on real wet-lab IFN-$\alpha$-stimulated human PBMCs (\texttt{GSE72502}). Extending our calibrated framework beyond biological age to \textbf{six transcriptomic genome-stability and mutation-cascade prevention modules} across quiescent aged PBMCs (Study 4) and dividing human cell lines (\texttt{A549} and \texttt{K562}; Study 5, 200 runs) reveals two \textbf{orthogonal anti-aging axes}: mTOR inhibition (\texttt{MTOR\_KD} $p = 0.0011$, \texttt{Rapamycin} $-0.124$ yrs Peters / $-5.00$ yrs Rank-Ridge) reverses biological age, whereas \texttt{Nicotinamide}, \texttt{Spermidine}, and \texttt{Sulforaphane} preserve mismatch repair (\texttt{MMR/BER}), homologous recombination (\texttt{HR/DSB}), and replication-fork maintenance against positive genotoxic controls (\texttt{Etoposide}, \texttt{Olaparib}, \texttt{Camptothecin}, \texttt{Hydroxyurea}, \texttt{ATM\_KD}, \texttt{BRCA1\_KD}, \texttt{TP53\_KD}).
+
+% ==================== 1. INTRODUCTION ====================
+\section{Introduction}
+Transcriptomic aging clocks predict chronological and biological age from gene expression profiles, providing a rapid quantitative readout for screening longevity and geroprotective interventions~\cite{peters2015,ying2024biolearn,pasta}. Historically, transcriptomic screening of candidate small molecules and genetic perturbations has required expensive wet-lab RNA-seq plates across multiple donors. The release of \texttt{google/cellgemma-e4b}---an 8B-parameter (4.5B active) non-conversational Gemma~4 virtual-cell model paired with dataset-specific continuous \texttt{ExpressionDecoder} multilayer perceptrons (MLPs), including primary human PBMC decoders (\texttt{dong} and \texttt{parse}) and dividing cell-line decoders (\texttt{tahoe} and \texttt{k562})---makes it possible to predict continuous gene expression shifts (\texttt{predicted\_expr}, \texttt{predicted\_lfc}) on a single 24\,GB consumer GPU.
+
+However, wiring generative virtual-cell models directly into standard linear aging clocks exposes a fundamental statistical fragility. Conventional single-cell and bulk Ridge/Elastic-Net aging clocks standardize each gene across an unperturbed training cohort (\texttt{StandardScaler}: $z_g = (x_g - \mu_g)/\sigma_g$). In sparse single-cell pseudobulk atlases such as OneK1K~\cite{yazar2022onek1k}, hundreds of protein-coding genes have near-zero variance ($\sigma_g \sim 10^{-4}$ to $10^{-3}$). When a generative decoder nudges such genes by even $0.05$--$0.20$ $\log1p$ units---or when a scRNA-trained clock is applied zero-shot to bulk RNA-seq with lower dropout---division by $\sigma_g$ amplifies small shifts into $+50$ to $+400$ year age hallucinations.
+
+To address both virtual-cell clock calibration and multi-hallmark aging evaluation, we present \texttt{CellGemma-Age}, an open-source, reproducible single-GPU screening and benchmarking suite making four core contributions:
+\begin{enumerate}
+    \item \textbf{Quantification of Linear-Clock OOD Explosions (Studies 1--3):} Across 250 real \texttt{CellGemma-E4B} PBMC perturbations (10 aged donors $\times$ 5 replicates $\times$ 5 interventions), we prove that \texttt{StandardScaler + Ridge} explodes by $>10$ years on 54.0\% of runs (peak 238.3 years) and identify the exact culprit low-variance genes.
+    \item \textbf{Pure Per-Sample Rank Aging Clock (\texttt{OneK1KRankPBMCClock}, Study 3 \& 6):} We eliminate cohort-level variance scaling completely, fitting Ridge regression directly on bounded $[0, 1]$ per-sample gene ranks. This improves in-cohort accuracy ($r = 0.8330$, MAE $= 7.23$ yrs), reduces perturbation explosions 135$\times$, and achieves \textbf{SOTA zero-retraining scRNA $\rightarrow$ bulk RNA-seq transfer} on external cohort \texttt{GSE193141} ($n = 159$, $r = 0.7769$, MAE $= 10.45$ yrs).
+    \item \textbf{Biolearn-Native Drop-In Package:} We provide a lightweight, scale-invariant Python implementation matching the \texttt{agingconsortium/biolearn} \texttt{predict(geo\_data)} interface, backed by automated \texttt{pytest} regression gates.
+    \item \textbf{Genome Stability \& Mutation-Cascade Screening (Studies 4--5):} Ground-truthing 6 curated DNA-repair and chromatin-maintenance modules across 981 real human donors, we screen both quiescent aged PBMCs (Study 4, 70 runs) and dividing human cell lines (\texttt{A549} and \texttt{K562}; Study 5, 200 runs), uncovering orthogonal rejuvenation (\texttt{mTOR} inhibition) and mismatch-repair/replication-fork protection (\texttt{Nicotinamide}, \texttt{Sulforaphane}, \texttt{Spermidine}) axes.
+\end{enumerate}
+
+% ==================== 2. METHODS ====================
+\section{Methods}
+
+\subsection{Human Cohorts and Preprocessing}
+\begin{itemize}
+    \item \textbf{OneK1K Single-Cell PBMC Atlas (Training \& In-Domain Screening):} We processed 981 healthy human donors (1.25M PBMCs, ages 19--97 years) from the OneK1K atlas~\cite{yazar2022onek1k}. Single-cell counts were pseudobulked per donor, subsetted to the exact 14,985 protein-coding HGNC symbols matching \texttt{CellGemma-E4B}'s pretrained \texttt{dong} PBMC decoder, library-size normalized (\texttt{target\_sum} $= 10^4$), and $\log1p$-transformed.
+    \item \textbf{External Bulk PBMC Aging Cohort (\texttt{GSE193141}, $n = 159$, Zero Retraining):} Independent bulk RNA-seq profiles of primary human PBMCs across adult lifespan (14,933 / 14,985 genes matched), normalized identically ($\text{CP10K} + \log1p$) and scored strictly blind without any re-fitting or domain adaptation.
+    \item \textbf{Real Wet-Lab Cytokine-Perturbed Human PBMCs (\texttt{GSE72502}, $n = 6$):} Bulk RNA-seq of healthy donor PBMCs unstimulated vs.\ stimulated with IFN-$\alpha$ (13,419 / 14,985 genes matched; control vs.\ IFN-$\alpha$ identity verified via canonical interferon-stimulated marker \texttt{ISG15}: $0.67$--$0.97$ Control vs.\ $3.83$--$4.11$ IFN-$\alpha$).
+    \item \textbf{Dividing Human Cell Lines (\texttt{Tahoe A549} and \texttt{K562}):} Official pseudobulked control profiles from \texttt{google/cellgemma-e4b/controls\_sample.json} (100 cells each) paired strictly with their official pretrained \texttt{decoders/tahoe} and \texttt{decoders/k562} MLPs.
+\end{itemize}
+
+\subsection{Strict Model-Card Virtual-Cell Inference}
+All \texttt{google/cellgemma-e4b} runs executed in BF16 on a single NVIDIA RTX 3090 (24\,GB VRAM) strictly following model-card formatting rules: no system prompt or reasoning tags; exact turn wrapper \texttt{<bos><|turn>user\textbackslash n\{prompt\}<turn|>\textbackslash n<|turn>model\textbackslash n} tokenized with \texttt{add\_special\_tokens=False} (verified via automated assertion that \texttt{<bos>} appears exactly once); section order preamble $\rightarrow$ perturbation block $\rightarrow$ \texttt{Source:} (top 1,000 expressed genes) $\rightarrow$ \texttt{Mean Global prediction:} (top 1,000 genes of $\max(0, \text{ctrl} + \Delta_{\text{global}})$) $\rightarrow$ \texttt{Target:}; stochastic sampling at \texttt{temperature} $= 0.7$. CRISPR knockdowns and cytokines used exact sentences from \texttt{kg\_sentences.json}; small molecules used canonical PubChem SMILES with $\mu$M concentrations. Stage~1 ranked \texttt{+GENE}/\texttt{-GENE} outputs were decoded to continuous non-negative \texttt{predicted\_expr} and \texttt{predicted\_lfc} via the domain-matched \texttt{ExpressionDecoder}.
+
+\subsection{Pure Per-Sample Rank Aging Clock (\texttt{OneK1KRankPBMCClock})}
+Given any expression vector $x \in \mathbb{R}^G$ aligned to $G = 14{,}985$ protein-coding genes, we transform each sample independently into fractional average ranks:
+\begin{equation}
+    r_g(x) = \frac{\mathrm{rank}_{\mathrm{avg}}(x_g)}{G} \in \left[\frac{1}{G}, 1\right].
+\end{equation}
+We fit L2-regularized Ridge regression (\texttt{RidgeCV}, $\alpha \in [10^{-1}, 10^3]$) \textbf{directly on $r(x)$ without gene-wise \texttt{StandardScaler}}:
+\begin{equation}
+    \widehat{\mathrm{Age}}(x) = \beta_0 + \sum_{g=1}^{G} w_g \, r_g(x).
+\end{equation}
+Because $r_g(x)$ is strictly bounded in $[0, 1]$ and invariant to any strictly increasing transformation $f(x)$ (such as library-size scaling, RPKM/TPM conversion, or sequencing-depth shifts between single-cell and bulk RNA-seq), the maximum possible perturbation contribution of any single gene $g$ is strictly bounded by $|w_g|$. By contrast, \texttt{StandardScaler + Ridge} scales each gene by $1/\sigma_g$, creating unbounded leverage whenever $\sigma_g \to 0$.
+
+\subsection{Multi-Clock Consensus, Genome Stability Modules, and Safety Gates}
+Every PBMC perturbation was scored simultaneously on: (i) \texttt{Biolearn Peters} (2015) blood clock~\cite{peters2015} (cohort-anchored), (ii) \texttt{Pasta}~\cite{pasta} rank age-shift clock, (iii) \texttt{Linear StandardScaler + Ridge}, and (iv) \texttt{OneK1KRankPBMCClock}. Safety gates flagged significant upregulation ($\text{LFC} > 0.5$) of oncogenic/pluripotency or apoptotic markers (\texttt{MYC}, \texttt{POU5F1}, \texttt{NANOG}, \texttt{TP53}, \texttt{CASP3}, \texttt{BAX}) and verified PBMC lineage identity preservation (cosine similarity on \texttt{CD3D}, \texttt{CD14}, \texttt{MS4A1}). For Studies~4--5, we curated six genome-stability and aging hallmark modules: \texttt{DDR\_Stress\_Alarm} (11 genes), \texttt{MMR\_BER\_MutPrev} (12 genes), \texttt{HR\_DSB\_Repair} (15 genes), \texttt{RepFork\_Maint} (10 genes), \texttt{Chromatin\_Epigen} (11 genes), and \texttt{Oxidative\_NRF2} (9 genes).
+
+% ==================== 3. RESULTS ====================
+\section{Results}
+
+\subsection{Studies 1--3: 250-Run Statistical Power \& Linear-Clock OOD Explosion Audit}
+Baseline validation confirmed that \texttt{Biolearn Peters} separated aged ($\ge 65$ yrs) from young ($<35$ yrs) OneK1K donors at $p = 2.0 \times 10^{-20}$. However, evaluating 10 strictly held-out aged OneK1K donors (5M/5F, ages $\ge 70$) $\times$ $N = 5$ stochastic replicates $\times$ 5 flagship perturbations (250 runs; Table~\ref{tab:study3}) exposed catastrophic instability in \texttt{Linear StandardScaler + Ridge}: it exploded by $>10$ years on \textbf{54.0\% (135/250)} of runs, peaking at \textbf{238.3 years} (\texttt{IL6}) and \textbf{183.6 years} (\texttt{Spermidine}). Decomposition traced these explosions to low-variance genes (\texttt{BCAR1}, $\sigma = 6.7 \times 10^{-4}$; \texttt{C1QL1}, $\sigma = 6.1 \times 10^{-4}$; \texttt{GPNMB}, $\sigma = 1.7 \times 10^{-3}$).
+
+Per-sample rank normalization reduced $>10$-year explosions \textbf{135$\times$} to \textbf{0.4\% (1/250; 0.0\% on 4 of 5 interventions)}. Across calibrated clocks, \texttt{MTOR\_KD} significantly reduced biological age relative to \texttt{IL6} (\textbf{$-0.116$ vs.\ $+0.116$ yrs} on Peters, paired donor \textbf{$p = 0.0011$}; Pasta $p = 0.0072$; \textbf{100.0\% safety pass}), and \texttt{Spermidine} also achieved significance on Peters (\textbf{$p = 0.0288$}) with strong Rank-Ridge rejuvenation ($-0.974$ yrs).
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Overnight 250-Run Statistical Power \& 4-Clock OOD Audit} (10 held-out aged OneK1K donors $\times$ $N = 5$ replicates per intervention). Paired $p$-values compare donor-level means against the pro-aging \texttt{IL6} control.}
+\label{tab:study3}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Perturbation} & \textbf{$N$} & \textbf{$\Delta$Peters ($p$ vs IL6)} & \textbf{$\Delta$Rank-Ridge} & \textbf{Lin $>10$y} & \textbf{Rank $>10$y} & \textbf{Max $|$Lin$|$ vs $|$Rank$|$} & \textbf{Safety} \\
+\midrule
+\texttt{MTOR\_KD}   & 50 & \textbf{$-$0.116 y} (\textbf{0.0011}) & $-$0.145 y & 38.0\% & \textbf{0.0\%} & 120.0 y vs.\ 6.8 y & \textbf{100\%} \\
+\texttt{Spermidine} & 50 & \textbf{$-$0.059 y} (\textbf{0.0288}) & \textbf{$-$0.974 y} & 60.0\% & \textbf{0.0\%} & 183.6 y vs.\ 9.5 y & 92\% \\
+\texttt{IL1RN}      & 50 & $+$0.053 y (0.303) & $-$0.441 y & 58.0\% & \textbf{0.0\%} & 133.0 y vs.\ 8.1 y & 98\% \\
+\texttt{IL6} (ctrl) & 50 & $+$0.116 y (ref)   & $-$1.051 y & 62.0\% & \textbf{0.0\%} & \textbf{238.3 y} vs.\ 7.5 y & 94\% \\
+\texttt{TXNIP\_KD}  & 50 & $+$0.076 y (0.546) & $-$0.073 y & 52.0\% & 2.0\%          & 124.1 y vs.\ 13.9 y & 92\% \\
+\midrule
+\textbf{Overall}    & \textbf{250} & --- & --- & \textbf{54.0\%} & \textbf{0.4\%} & \textbf{238.3 y vs.\ 13.9 y} & \textbf{95.2\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{/mnt/samsung/cellgemma-age/results/fig5_overnight_250_audit.png}
+    \caption{\textbf{250-Run OOD Explosion Audit and Multi-Clock Confidence Intervals.} Left: Mean absolute perturbation shift ($|\Delta\text{Age}|$) for Linear Ridge vs.\ Rank-Normalized Ridge across 250 runs. Center and Right: 10-donor means and 95\% CIs on Biolearn Peters and Pasta clocks.}
+    \label{fig:audit250}
+\end{figure}
+
+\subsection{Study 6: Zero-Retraining External Cross-Cohort (\texttt{GSE193141}) \& Wet-Lab Validation (\texttt{GSE72502})}
+To test whether rank normalization generalizes beyond OneK1K and beyond virtual-cell outputs, we evaluated \texttt{OneK1KRankPBMCClock} (Pure-Rank Ridge without \texttt{StandardScaler}; 5-fold OneK1K OOF \textbf{$r = 0.8330$, MAE $= 7.23$ yrs}) strictly \textbf{zero-shot} on an independent \textbf{bulk RNA-seq} human PBMC aging cohort (\texttt{GSE193141}, $n = 159$; Table~\ref{tab:ext}). While \texttt{Linear StandardScaler + Ridge} collapsed catastrophically (MAE $= 117.34$ yrs, range $[-39.0, 434.8]$ yrs), Pure-Rank \texttt{OneK1KRankPBMCClock} achieved \textbf{$r = 0.7769$ ($p = 2.36 \times 10^{-33}$), MAE $= 10.45$ years}, outperforming \texttt{Pasta} ($r = 0.7456$) and \texttt{Biolearn Peters} ($r = 0.5275$, MAE $= 17.07$ yrs) without a single step of bulk retraining.
+
+On real wet-lab IFN-$\alpha$-stimulated human PBMCs (\texttt{GSE72502}, verified by \texttt{ISG15} jumping from $0.67$--$0.97$ to $3.83$--$4.11$), \texttt{Linear Ridge} exploded to \textbf{$-268.0$ to $-60.9$ years}, whereas \texttt{OneK1KRankPBMCClock} remained fully calibrated in physiological human range (\textbf{$53.2$--$76.4$ years}; Figure~\ref{fig:ext}).
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Zero-Retraining External Cross-Platform Validation on \texttt{GSE193141}} ($n = 159$ independent bulk RNA-seq human PBMC donors).}
+\label{tab:ext}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Aging Clock (Zero Retraining)} & \textbf{Pearson $r$} & \textbf{$p$-value} & \textbf{MAE (years)} & \textbf{Predicted Range (yrs)} \\
+\midrule
+\textbf{\texttt{OneK1KRankPBMCClock} (Pure-Rank, Ours)} & \textbf{+0.7769} & \textbf{$2.36 \times 10^{-33}$} & \textbf{10.45} & \textbf{$[28.1,\; 75.9]$} \\
+\texttt{Pasta} (Adv.\ Science, relative)                & +0.7456 & $1.79 \times 10^{-29}$ & 90.06 (rel.) & $[-122.1,\; 5.8]$ \\
+\texttt{Biolearn Peters} (2015, anchored)               & +0.5275 & $9.10 \times 10^{-13}$ & 17.07 & $[58.1,\; 64.7]$ \\
+\texttt{Linear StandardScaler + Ridge}                  & +0.3980 & $2.04 \times 10^{-7}$  & \textbf{117.34} (collapsed) & $[-39.0,\; 434.8]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{/mnt/samsung/cellgemma-age/results/fig8_study6_external_validation.png}
+    \caption{\textbf{Zero-Retraining External Bulk PBMC (\texttt{GSE193141}, $n=159$) and Real Wet-Lab IFN-$\alpha$ (\texttt{GSE72502}) Validation.} (A) Predicted vs.\ true chronological age for Pure-Rank \texttt{OneK1KRankPBMCClock}. (B) Log-scale error comparison showing 11.2$\times$ MAE reduction over Linear Ridge. (C) Calibration on real wet-lab cytokine-stimulated human PBMCs.}
+    \label{fig:ext}
+\end{figure}
+
+\subsection{Study 4: Genome Stability, Mutation-Cascade Prevention \& Multi-Hallmark Aging in Aged PBMCs}
+Ground-truthing our six curated genome-stability modules across all 981 real OneK1K donors revealed that \texttt{DDR\_Stress\_Alarm} (\texttt{CDKN1A}, \texttt{GADD45A/B}, \texttt{MDM2}, \texttt{DDB2}, \texttt{XPC}, \texttt{BAX}, \texttt{SESN1/2}) rises strongly with chronological human age (\textbf{$r = +0.3094$, $p = 3.32 \times 10^{-23}$}, nearly 3$\times$ stronger than SASP inflammaging $r = +0.1176$, $p = 2.24 \times 10^{-4}$), while \texttt{MMR\_BER\_MutPrev} declines ($r = -0.0645$, $p = 0.043$).
+
+Screening 14 perturbations across 5 aged donors (ages 91--97; Figure~\ref{fig:study4}) demonstrated clean separation of genome-instability drivers from protectors and uncovered two \textbf{orthogonal protection axes}:
+\begin{itemize}
+    \item \textbf{Genome-Instability \& Pro-Aging Drivers:} \texttt{IFNG} (stability $-0.058$, \texttt{DDR\_Stress} $+0.073$), \texttt{TP53\_KD} ($-0.049$, \texttt{DDR\_Stress} $+0.071$), \texttt{IL6} ($-0.020$, the only perturbation suppressing \texttt{HR\_DSB} repair to $-0.0023$), and \texttt{SIRT6\_KD} (worst Peters acceleration $+0.251$ yrs and worst SASP $+0.017$).
+    \item \textbf{Orthogonal Rejuvenation vs.\ DNA-Repair Axes:} \texttt{Nicotinamide} (10\,$\mu$M, NAD$^+$/PARP/SIRT6 precursor) drove an \textbf{8$\times$ boost in \texttt{MMR\_BER\_MutPrev}} ($+0.033$ vs.\ $+0.004$ baseline; \#1 small-molecule stability $+0.012$), followed by \texttt{Resveratrol} ($+0.003$). Conversely, \texttt{Rapamycin} (0.1\,$\mu$M) achieved the strongest dual-clock rejuvenation (\textbf{$\Delta$Peters $= -0.124$ yrs}, \textbf{$\Delta$Rank-Ridge $= -5.00$ yrs}) alongside \texttt{MTOR\_KD} ($-0.020$ / $-0.21$ yrs) without elevating \texttt{MMR\_BER}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{/mnt/samsung/cellgemma-age/results/fig6_genome_stability_hallmarks.png}
+    \caption{\textbf{Study 4: Genome Stability \& Multi-Hallmark Aging in Aged Human PBMCs.} (A) Ground-truth age correlations across 981 OneK1K donors. (B) 14-perturbation $\times$ 6-hallmark heatmap. (C) Biological age shift vs.\ genotype-stability protection showing orthogonal rejuvenation (\texttt{Rapamycin}) and mismatch-repair (\texttt{Nicotinamide}) axes.}
+    \label{fig:study4}
+\end{figure}
+
+\subsection{Study 5: Overnight Dividing Cell-Line Genome-Stability Screen (\texttt{K562} + \texttt{A549}, 200 Runs)}
+Because replication-coupled mutagenesis primarily occurs in dividing cells, we screened a curated 20-perturbation genome-stability panel across two official pretrained dividing human cell lines (\texttt{K562} and \texttt{Tahoe A549}, $N = 5$ replicates each, 200 total runs; Figure~\ref{fig:study5}):
+\begin{itemize}
+    \item \textbf{\texttt{K562} (Textbook Genotoxin vs.\ Protector Separation):} All four positive genotoxic controls---\texttt{Olaparib} ($-0.170$), \texttt{Camptothecin} ($-0.157$), \texttt{Etoposide} ($-0.156$, highest \texttt{DDR\_Stress} $+0.032$), and \texttt{Hydroxyurea} ($-0.153$)---plus \texttt{ATM\_KD} ($-0.173$, crushing \texttt{HR\_DSB} to $-0.030$) ranked at the bottom. Top protectors were \texttt{Sulforaphane} ($-0.142$, the only compound rescuing \texttt{RepFork\_Maint}), \texttt{Rapamycin} ($-0.143$), \texttt{Metformin} ($-0.145$, top \texttt{Chromatin\_Epigen}), and \texttt{Taurine} ($-0.145$, top \texttt{Oxidative\_NRF2}), with \texttt{Nicotinamide} and \texttt{Nicotinamide\_Riboside} leading \texttt{HR\_DSB} and \texttt{MMR\_BER}.
+    \item \textbf{\texttt{Tahoe A549} (CRISPR Instability \& Safety Flags):} \texttt{BRCA1\_KD} ranked dead last ($-0.155$, spiking \texttt{DDR\_Stress} $+0.120$ = 14$\times$ baseline), followed by a pro-oxidant safety catch on \texttt{Quercetin} ($-0.066$, \texttt{DDR\_Stress} $+0.057$), \texttt{TP53\_KD} ($-0.019$), and \texttt{MLH1\_KD} ($+0.0025$). Top small-molecule protectors were \texttt{Spermidine} ($+0.0093$, top \texttt{MMR\_BER}), \texttt{Nicotinamide} ($+0.0073$), and \texttt{Resveratrol} ($+0.0073$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{/mnt/samsung/cellgemma-age/results/fig7_study5_dividing_genome_stability.png}
+    \caption{\textbf{Study 5: Overnight Dividing Cell-Line Genome-Stability Screen (\texttt{A549} + \texttt{K562}, 200 Runs).} (A) 20-perturbation $\times$ 6-axis heatmap. (B) Cross-line concordance. (C) DNA-damage stress alarm ($N=10$ mean $\pm$ 95\% CI) separating genotoxins/knockouts from small-molecule protectors.}
+    \label{fig:study5}
+\end{figure}
+
+% ==================== 4. DISCUSSION & LIMITATIONS ====================
+\section{Discussion, Limitations, and Wet-Lab Roadmap}
+Our findings establish a practical methodological rule for the emerging virtual-cell longevity community: \textbf{never evaluate generative virtual-cell perturbations or cross-platform RNA-seq using gene-wise z-scored linear aging clocks.} Eliminating \texttt{StandardScaler} in favor of pure per-sample fractional rank regression (\texttt{OneK1KRankPBMCClock}) simultaneously solves virtual-cell OOD explosions (135$\times$ reduction) and achieves SOTA zero-shot scRNA $\rightarrow$ bulk RNA-seq transfer ($r = 0.7769$, MAE $= 10.45$ yrs on external \texttt{GSE193141}).
+
+\paragraph{Honest Limitations.}
+\begin{enumerate}
+    \item \textbf{In Silico Scope:} All biological perturbation hits (\texttt{MTOR\_KD}, \texttt{Rapamycin}, \texttt{Nicotinamide}, \texttt{Spermidine}, \texttt{Sulforaphane}) are computational hypotheses requiring wet-lab confirmation (e.g., $\gamma$H2AX foci, alkaline comet assay, and bulk RNA-seq in primary aged human PBMCs).
+    \item \textbf{Single-Step Generative Boundaries:} \texttt{CellGemma-E4B} models acute single-step transcriptional shifts with stochastic sampling variance (\texttt{temperature} $= 0.7$); it does not model multi-week clonal evolution, 3D tissue mechanics, or continuous pharmacokinetic dose-response curves.
+    \item \textbf{Tissue Scope:} \texttt{OneK1KRankPBMCClock} is trained and externally validated on human blood/PBMCs and should be independently benchmarked before application to solid tissues.
+\end{enumerate}
+
+% ==================== 5. CODE & REFERENCES ====================
+\section{Code and Data Availability}
+All source code, Biolearn-compatible \texttt{OneK1KRankPBMCClock} weights (\texttt{results/onek1k\_rank\_pbmc\_clock.npz}), CSV outputs, automated \texttt{pytest} suite (7/7 passing), and publication figures are openly available under Apache~2.0 at \url{https://github.com/edmundman/cellgemma-age}.
+
+\begin{thebibliography}{9}
+\bibitem{yazar2022onek1k} Yazar, S.\ et al.\ Single-cell eQTL mapping identifies cell type-specific genetic control of autoimmune disease. \textit{Science} \textbf{376}, eabf3041 (2022).
+\bibitem{peters2015} Peters, M.~J.\ et al.\ The transcriptional landscape of age in human peripheral blood. \textit{Nature Communications} \textbf{6}, 8570 (2015).
+\bibitem{ying2024biolearn} Ying, K.\ et al.\ Biolearn: an open-source library for biomarkers of aging. \textit{Nature Aging} / Biomarkers of Aging Consortium (2024--2026).
+\bibitem{pasta} Salignon, J.\ et al.\ Pasta: perturbation-responsive transcriptomic aging clock for single-cell screens. \textit{Advanced Science} / \texttt{jsalignon/pasta}.
+\bibitem{cellgemma} Google DeepMind. \texttt{google/cellgemma-e4b}: Gemma~4 virtual-cell perturbation model and pretrained expression decoders. Hugging Face Hub (2026).
+\end{thebibliography}
+
+\end{document}
