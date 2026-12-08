@@ -98,3 +98,20 @@ Extending Study 4 from quiescent PBMCs to **two official pretrained dividing hum
   * **Top Small-Molecule Protectors:** **`Spermidine`** (`+0.0093`, top `MMR_BER`), **`Nicotinamide`** (`+0.0073`), and **`Resveratrol`** (`+0.0073`).
 
 ![Study 5 Overnight Dividing Cell-Line Genome Stability Screen](results/fig7_study5_dividing_genome_stability.png)
+
+---
+
+## Study 6: Zero-Retraining External Cross-Cohort (`GSE193141`, $n=159$) & Real Wet-Lab Perturbation (`GSE72502`) Validation
+
+Upgrading `OneK1KRankPBMCClock` to **Pure Per-Sample Rank Ridge** (removing `StandardScaler` so no low-variance gene can ever divide by a tiny `scale_`!) improved in-cohort `OneK1K` 5-fold OOF accuracy to **$r = \mathbf{0.8330}$, $\text{MAE} = \mathbf{7.23\text{ yrs}}$** — and delivered **SOTA zero-shot transfer** from single-cell `OneK1K` to a completely independent **bulk RNA-seq** human PBMC aging cohort (**`GSE193141`, $n=159$ donors, zero retraining!**):
+
+| Clock (Zero Retraining on `GSE193141`) | Pearson $r$ ($p$-value) | **MAE (years)** | Predicted Age Range |
+| :--- | :---: | :---: | :---: |
+| **`OneK1KRankPBMCClock` (Pure-Rank, Ours)** | **`+0.7769`** ($p = \mathbf{2.36 \times 10^{-33}}$) | **`10.45 yrs`** | **`[28.1, 75.9]` yrs** |
+| `Pasta` (Adv. Science) | `+0.7456` ($p = 1.79 \times 10^{-29}$) | `90.06 yrs` *(relative)* | `[-122.1, 5.8]` |
+| `Biolearn Peters` (2015) | `+0.5275` ($p = 9.10 \times 10^{-13}$) | `17.07 yrs` | `[58.1, 64.7]` yrs |
+| `Linear StandardScaler + Ridge` | `+0.3980` ($p = 2.04 \times 10^{-7}$) | **`117.34 yrs`** *(collapsed!)* | **`[-39.0, 434.8]` yrs** |
+
+* **Real Wet-Lab Cytokine Perturbation (`GSE72502`, healthy human PBMCs ± `IFN-α`, verified by `ISG15` `0.67 → 4.11`):** `Linear Ridge` exploded to **`-268.0` to `-60.9` yrs**, whereas `OneK1KRankPBMCClock` stayed completely calibrated in physiological human range (**`53.2`–`76.4` yrs**).
+
+![Study 6 Zero-Retraining External Cohort and Real Wet-Lab Validation](results/fig8_study6_external_validation.png)
